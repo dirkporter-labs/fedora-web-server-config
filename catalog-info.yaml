@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: fedora-web-server
+  annotations:
+    argocd/app-name: fedora-web-server
+    kubernetes.io/instance: fedora-web-server
+spec:
+  type: service
+  lifecycle: production
+  owner: user:guest
+links:
+  - url: https://fedora-web-server-route-default.apps.your-cluster.com
+    title: Open Web Page
+    icon: dashboard

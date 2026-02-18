@@ -1,0 +1,67 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: fedora-web-server
+  namespace: default
+  labels:
+    app: fedora-web-server
+spec:
+  running: true
+  template:
+    metadata:
+      labels:
+        kubevirt.io/vm: fedora-web-server
+        app: fedora-web-server
+    spec:
+      domain:
+        resources:
+          requests:
+            cpu: 1
+            memory: 2Gi
+          limits:
+            cpu: 1
+            memory: 2Gi
+        devices:
+          disks:
+            - diskbus: virtio
+              name: containerdisk
+            - diskbus: virtio
+              name: cloudinitdisk
+          interfaces:
+            - masquerade: {}
+              name: default
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: containerdisk
+          dataVolume:
+            name: fedora-web-server-dv
+            options:
+              sourceRef: 
+                kind: DataSource
+                name: fedora
+                namespace: openshift-virtualization-os-images
+        - cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              user: dirk
+              password: password:redhatocp
+              chpasswd: { expire: False }
+              sudo: [ "ALL=(ALL) NOPASSWD:ALL" ]
+              packages:
+                - httpd
+              write_files:
+                - content: |
+                    <html>
+                    <body>
+                      <h1>You are now viewing Dirk's Golden Image</h1>
+                      <p>Hosted on <strong>OpenShift Virtualization</strong> via Cloud-Init</p>
+                    </body>
+                    </html>
+                  path: /var/www/html/index.html
+              runcmd:
+                - [ systemctl, enable, --now, httpd ]
+     
+          name: cloudinitdisk
+
